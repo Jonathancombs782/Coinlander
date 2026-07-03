@@ -22,10 +22,12 @@ import { TypedEventFilter, TypedEvent, TypedListener } from "./commons";
 
 interface SeekersInterface extends ethers.utils.Interface {
   functions: {
+    "ADMIN_TAKEOVER_SIGNATURE_SCHEMA()": FunctionFragment;
     "BIRTHSEEKERPOWERSTART()": FunctionFragment;
     "DEFAULT_ADMIN_ROLE()": FunctionFragment;
     "DETHSCALEREROLLCOST()": FunctionFragment;
     "FIRSTMINTPRICE()": FunctionFragment;
+    "KEEPERS_ROLE()": FunctionFragment;
     "MAXPOWER()": FunctionFragment;
     "MAXSEEKERS()": FunctionFragment;
     "POWERPERHOUR()": FunctionFragment;
@@ -39,7 +41,9 @@ interface SeekersInterface extends ethers.utils.Interface {
     "addGameContract(address)": FunctionFragment;
     "addKeeper(address)": FunctionFragment;
     "addPower(uint256,uint256)": FunctionFragment;
+    "adminTakeoverNonces(address)": FunctionFragment;
     "approve(address,uint256)": FunctionFragment;
+    "authorizeAdminTakeover(address,uint256,uint256,bytes)": FunctionFragment;
     "balanceOf(address)": FunctionFragment;
     "birthSeeker(address,uint32)": FunctionFragment;
     "burnPower(uint256,uint16)": FunctionFragment;
@@ -52,6 +56,7 @@ interface SeekersInterface extends ethers.utils.Interface {
     "endGoodsOnly()": FunctionFragment;
     "evilsOnly()": FunctionFragment;
     "firstMintActive()": FunctionFragment;
+    "getAdminTakeoverDigest(address,uint256,uint256)": FunctionFragment;
     "getAlignmentById(uint256)": FunctionFragment;
     "getApById(uint256)": FunctionFragment;
     "getApproved(uint256)": FunctionFragment;
@@ -94,6 +99,10 @@ interface SeekersInterface extends ethers.utils.Interface {
   };
 
   encodeFunctionData(
+    functionFragment: "ADMIN_TAKEOVER_SIGNATURE_SCHEMA",
+    values?: undefined
+  ): string;
+  encodeFunctionData(
     functionFragment: "BIRTHSEEKERPOWERSTART",
     values?: undefined
   ): string;
@@ -107,6 +116,10 @@ interface SeekersInterface extends ethers.utils.Interface {
   ): string;
   encodeFunctionData(
     functionFragment: "FIRSTMINTPRICE",
+    values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "KEEPERS_ROLE",
     values?: undefined
   ): string;
   encodeFunctionData(functionFragment: "MAXPOWER", values?: undefined): string;
@@ -156,8 +169,16 @@ interface SeekersInterface extends ethers.utils.Interface {
     values: [BigNumberish, BigNumberish]
   ): string;
   encodeFunctionData(
+    functionFragment: "adminTakeoverNonces",
+    values: [string]
+  ): string;
+  encodeFunctionData(
     functionFragment: "approve",
     values: [string, BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "authorizeAdminTakeover",
+    values: [string, BigNumberish, BigNumberish, BytesLike]
   ): string;
   encodeFunctionData(functionFragment: "balanceOf", values: [string]): string;
   encodeFunctionData(
@@ -200,6 +221,10 @@ interface SeekersInterface extends ethers.utils.Interface {
   encodeFunctionData(
     functionFragment: "firstMintActive",
     values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getAdminTakeoverDigest",
+    values: [string, BigNumberish, BigNumberish]
   ): string;
   encodeFunctionData(
     functionFragment: "getAlignmentById",
@@ -344,6 +369,10 @@ interface SeekersInterface extends ethers.utils.Interface {
   ): string;
 
   decodeFunctionResult(
+    functionFragment: "ADMIN_TAKEOVER_SIGNATURE_SCHEMA",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
     functionFragment: "BIRTHSEEKERPOWERSTART",
     data: BytesLike
   ): Result;
@@ -357,6 +386,10 @@ interface SeekersInterface extends ethers.utils.Interface {
   ): Result;
   decodeFunctionResult(
     functionFragment: "FIRSTMINTPRICE",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "KEEPERS_ROLE",
     data: BytesLike
   ): Result;
   decodeFunctionResult(functionFragment: "MAXPOWER", data: BytesLike): Result;
@@ -396,7 +429,15 @@ interface SeekersInterface extends ethers.utils.Interface {
   ): Result;
   decodeFunctionResult(functionFragment: "addKeeper", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "addPower", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "adminTakeoverNonces",
+    data: BytesLike
+  ): Result;
   decodeFunctionResult(functionFragment: "approve", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "authorizeAdminTakeover",
+    data: BytesLike
+  ): Result;
   decodeFunctionResult(functionFragment: "balanceOf", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "birthSeeker",
@@ -434,6 +475,10 @@ interface SeekersInterface extends ethers.utils.Interface {
   decodeFunctionResult(functionFragment: "evilsOnly", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "firstMintActive",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "getAdminTakeoverDigest",
     data: BytesLike
   ): Result;
   decodeFunctionResult(
@@ -561,6 +606,7 @@ interface SeekersInterface extends ethers.utils.Interface {
   ): Result;
 
   events: {
+    "AdminTakeoverAuthorized(address,address,uint256,uint256)": EventFragment;
     "Approval(address,address,uint256)": EventFragment;
     "ApprovalForAll(address,address,bool)": EventFragment;
     "CloakingAvailable()": EventFragment;
@@ -578,6 +624,7 @@ interface SeekersInterface extends ethers.utils.Interface {
     "Transfer(address,address,uint256)": EventFragment;
   };
 
+  getEvent(nameOrSignatureOrTopic: "AdminTakeoverAuthorized"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "Approval"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "ApprovalForAll"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "CloakingAvailable"): EventFragment;
@@ -594,6 +641,15 @@ interface SeekersInterface extends ethers.utils.Interface {
   getEvent(nameOrSignatureOrTopic: "ThirdMintActivated"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "Transfer"): EventFragment;
 }
+
+export type AdminTakeoverAuthorizedEvent = TypedEvent<
+  [string, string, BigNumber, BigNumber] & {
+    signer: string;
+    newAdmin: string;
+    nonce: BigNumber;
+    deadline: BigNumber;
+  }
+>;
 
 export type ApprovalEvent = TypedEvent<
   [string, string, BigNumber] & {
@@ -711,6 +767,10 @@ export class Seekers extends BaseContract {
   interface: SeekersInterface;
 
   functions: {
+    ADMIN_TAKEOVER_SIGNATURE_SCHEMA(
+      overrides?: CallOverrides
+    ): Promise<[string]>;
+
     BIRTHSEEKERPOWERSTART(overrides?: CallOverrides): Promise<[number]>;
 
     DEFAULT_ADMIN_ROLE(overrides?: CallOverrides): Promise<[string]>;
@@ -718,6 +778,8 @@ export class Seekers extends BaseContract {
     DETHSCALEREROLLCOST(overrides?: CallOverrides): Promise<[number]>;
 
     FIRSTMINTPRICE(overrides?: CallOverrides): Promise<[BigNumber]>;
+
+    KEEPERS_ROLE(overrides?: CallOverrides): Promise<[string]>;
 
     MAXPOWER(overrides?: CallOverrides): Promise<[number]>;
 
@@ -761,9 +823,22 @@ export class Seekers extends BaseContract {
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<ContractTransaction>;
 
+    adminTakeoverNonces(
+      arg0: string,
+      overrides?: CallOverrides
+    ): Promise<[BigNumber]>;
+
     approve(
       to: string,
       tokenId: BigNumberish,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<ContractTransaction>;
+
+    authorizeAdminTakeover(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      signature: BytesLike,
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<ContractTransaction>;
 
@@ -807,6 +882,13 @@ export class Seekers extends BaseContract {
     evilsOnly(overrides?: CallOverrides): Promise<[boolean]>;
 
     firstMintActive(overrides?: CallOverrides): Promise<[boolean]>;
+
+    getAdminTakeoverDigest(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      overrides?: CallOverrides
+    ): Promise<[string]>;
 
     getAlignmentById(
       id: BigNumberish,
@@ -1030,6 +1112,8 @@ export class Seekers extends BaseContract {
     ): Promise<ContractTransaction>;
   };
 
+  ADMIN_TAKEOVER_SIGNATURE_SCHEMA(overrides?: CallOverrides): Promise<string>;
+
   BIRTHSEEKERPOWERSTART(overrides?: CallOverrides): Promise<number>;
 
   DEFAULT_ADMIN_ROLE(overrides?: CallOverrides): Promise<string>;
@@ -1037,6 +1121,8 @@ export class Seekers extends BaseContract {
   DETHSCALEREROLLCOST(overrides?: CallOverrides): Promise<number>;
 
   FIRSTMINTPRICE(overrides?: CallOverrides): Promise<BigNumber>;
+
+  KEEPERS_ROLE(overrides?: CallOverrides): Promise<string>;
 
   MAXPOWER(overrides?: CallOverrides): Promise<number>;
 
@@ -1080,9 +1166,22 @@ export class Seekers extends BaseContract {
     overrides?: Overrides & { from?: string | Promise<string> }
   ): Promise<ContractTransaction>;
 
+  adminTakeoverNonces(
+    arg0: string,
+    overrides?: CallOverrides
+  ): Promise<BigNumber>;
+
   approve(
     to: string,
     tokenId: BigNumberish,
+    overrides?: Overrides & { from?: string | Promise<string> }
+  ): Promise<ContractTransaction>;
+
+  authorizeAdminTakeover(
+    newAdmin: string,
+    nonce: BigNumberish,
+    deadline: BigNumberish,
+    signature: BytesLike,
     overrides?: Overrides & { from?: string | Promise<string> }
   ): Promise<ContractTransaction>;
 
@@ -1126,6 +1225,13 @@ export class Seekers extends BaseContract {
   evilsOnly(overrides?: CallOverrides): Promise<boolean>;
 
   firstMintActive(overrides?: CallOverrides): Promise<boolean>;
+
+  getAdminTakeoverDigest(
+    newAdmin: string,
+    nonce: BigNumberish,
+    deadline: BigNumberish,
+    overrides?: CallOverrides
+  ): Promise<string>;
 
   getAlignmentById(
     id: BigNumberish,
@@ -1335,6 +1441,8 @@ export class Seekers extends BaseContract {
   ): Promise<ContractTransaction>;
 
   callStatic: {
+    ADMIN_TAKEOVER_SIGNATURE_SCHEMA(overrides?: CallOverrides): Promise<string>;
+
     BIRTHSEEKERPOWERSTART(overrides?: CallOverrides): Promise<number>;
 
     DEFAULT_ADMIN_ROLE(overrides?: CallOverrides): Promise<string>;
@@ -1342,6 +1450,8 @@ export class Seekers extends BaseContract {
     DETHSCALEREROLLCOST(overrides?: CallOverrides): Promise<number>;
 
     FIRSTMINTPRICE(overrides?: CallOverrides): Promise<BigNumber>;
+
+    KEEPERS_ROLE(overrides?: CallOverrides): Promise<string>;
 
     MAXPOWER(overrides?: CallOverrides): Promise<number>;
 
@@ -1376,9 +1486,22 @@ export class Seekers extends BaseContract {
       overrides?: CallOverrides
     ): Promise<void>;
 
+    adminTakeoverNonces(
+      arg0: string,
+      overrides?: CallOverrides
+    ): Promise<BigNumber>;
+
     approve(
       to: string,
       tokenId: BigNumberish,
+      overrides?: CallOverrides
+    ): Promise<void>;
+
+    authorizeAdminTakeover(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      signature: BytesLike,
       overrides?: CallOverrides
     ): Promise<void>;
 
@@ -1417,6 +1540,13 @@ export class Seekers extends BaseContract {
     evilsOnly(overrides?: CallOverrides): Promise<boolean>;
 
     firstMintActive(overrides?: CallOverrides): Promise<boolean>;
+
+    getAdminTakeoverDigest(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      overrides?: CallOverrides
+    ): Promise<string>;
 
     getAlignmentById(
       id: BigNumberish,
@@ -1618,6 +1748,36 @@ export class Seekers extends BaseContract {
   };
 
   filters: {
+    "AdminTakeoverAuthorized(address,address,uint256,uint256)"(
+      signer?: string | null,
+      newAdmin?: string | null,
+      nonce?: null,
+      deadline?: null
+    ): TypedEventFilter<
+      [string, string, BigNumber, BigNumber],
+      {
+        signer: string;
+        newAdmin: string;
+        nonce: BigNumber;
+        deadline: BigNumber;
+      }
+    >;
+
+    AdminTakeoverAuthorized(
+      signer?: string | null,
+      newAdmin?: string | null,
+      nonce?: null,
+      deadline?: null
+    ): TypedEventFilter<
+      [string, string, BigNumber, BigNumber],
+      {
+        signer: string;
+        newAdmin: string;
+        nonce: BigNumber;
+        deadline: BigNumber;
+      }
+    >;
+
     "Approval(address,address,uint256)"(
       owner?: string | null,
       approved?: string | null,
@@ -1812,6 +1972,10 @@ export class Seekers extends BaseContract {
   };
 
   estimateGas: {
+    ADMIN_TAKEOVER_SIGNATURE_SCHEMA(
+      overrides?: CallOverrides
+    ): Promise<BigNumber>;
+
     BIRTHSEEKERPOWERSTART(overrides?: CallOverrides): Promise<BigNumber>;
 
     DEFAULT_ADMIN_ROLE(overrides?: CallOverrides): Promise<BigNumber>;
@@ -1819,6 +1983,8 @@ export class Seekers extends BaseContract {
     DETHSCALEREROLLCOST(overrides?: CallOverrides): Promise<BigNumber>;
 
     FIRSTMINTPRICE(overrides?: CallOverrides): Promise<BigNumber>;
+
+    KEEPERS_ROLE(overrides?: CallOverrides): Promise<BigNumber>;
 
     MAXPOWER(overrides?: CallOverrides): Promise<BigNumber>;
 
@@ -1862,9 +2028,22 @@ export class Seekers extends BaseContract {
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<BigNumber>;
 
+    adminTakeoverNonces(
+      arg0: string,
+      overrides?: CallOverrides
+    ): Promise<BigNumber>;
+
     approve(
       to: string,
       tokenId: BigNumberish,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<BigNumber>;
+
+    authorizeAdminTakeover(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      signature: BytesLike,
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<BigNumber>;
 
@@ -1908,6 +2087,13 @@ export class Seekers extends BaseContract {
     evilsOnly(overrides?: CallOverrides): Promise<BigNumber>;
 
     firstMintActive(overrides?: CallOverrides): Promise<BigNumber>;
+
+    getAdminTakeoverDigest(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      overrides?: CallOverrides
+    ): Promise<BigNumber>;
 
     getAlignmentById(
       id: BigNumberish,
@@ -2098,6 +2284,10 @@ export class Seekers extends BaseContract {
   };
 
   populateTransaction: {
+    ADMIN_TAKEOVER_SIGNATURE_SCHEMA(
+      overrides?: CallOverrides
+    ): Promise<PopulatedTransaction>;
+
     BIRTHSEEKERPOWERSTART(
       overrides?: CallOverrides
     ): Promise<PopulatedTransaction>;
@@ -2111,6 +2301,8 @@ export class Seekers extends BaseContract {
     ): Promise<PopulatedTransaction>;
 
     FIRSTMINTPRICE(overrides?: CallOverrides): Promise<PopulatedTransaction>;
+
+    KEEPERS_ROLE(overrides?: CallOverrides): Promise<PopulatedTransaction>;
 
     MAXPOWER(overrides?: CallOverrides): Promise<PopulatedTransaction>;
 
@@ -2156,9 +2348,22 @@ export class Seekers extends BaseContract {
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<PopulatedTransaction>;
 
+    adminTakeoverNonces(
+      arg0: string,
+      overrides?: CallOverrides
+    ): Promise<PopulatedTransaction>;
+
     approve(
       to: string,
       tokenId: BigNumberish,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<PopulatedTransaction>;
+
+    authorizeAdminTakeover(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      signature: BytesLike,
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<PopulatedTransaction>;
 
@@ -2207,6 +2412,13 @@ export class Seekers extends BaseContract {
     evilsOnly(overrides?: CallOverrides): Promise<PopulatedTransaction>;
 
     firstMintActive(overrides?: CallOverrides): Promise<PopulatedTransaction>;
+
+    getAdminTakeoverDigest(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      overrides?: CallOverrides
+    ): Promise<PopulatedTransaction>;
 
     getAlignmentById(
       id: BigNumberish,

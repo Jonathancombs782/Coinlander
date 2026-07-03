@@ -3,6 +3,8 @@ import { SignerWithAddress } from "@nomiclabs/hardhat-ethers/signers"
 import { Seekers__factory, Seekers } from "../typechain"
 import { Cloak__factory, Cloak } from "../typechain"
 import { expect } from "chai"
+import { ethers as hardhatEthers } from "hardhat"
+import { SignerWithAddress } from "@nomiclabs/hardhat-ethers/signers"
 import { BigNumber, utils } from "ethers"
 import { toUtf8Bytes } from "@ethersproject/strings";
 import "hardhat-gas-reporter"
@@ -495,6 +497,53 @@ describe("Seekers", function () {
         return element == secondFullCloak[index]
       }
       expect(firstFullCloak.every(arrayEquiv))
+    })
+  })
+
+  describe("upon player library helpers", () => {
+    it("calculates capped birth power from hold time", async () => {
+      const harnessFactory = await hardhatEthers.getContractFactory("PlayerLibHarness")
+      const harness = await harnessFactory.deploy()
+
+      const maxPower = 1024
+      const powerPerHour = 1
+      const birthPowerStart = 5
+
+      const capped = await harness.calculateBirthPower(3715200, powerPerHour, birthPowerStart, maxPower)
+      expect(capped).to.equal(maxPower)
+
+      const normal = await harness.calculateBirthPower(3600, powerPerHour, birthPowerStart, maxPower)
+      expect(normal).to.equal(6)
+    })
+
+    it("caps added power at the maximum", async () => {
+      const harnessFactory = await hardhatEthers.getContractFactory("PlayerLibHarness")
+      const harness = await harnessFactory.deploy()
+
+      const capped = await harness.capPower(1000, 1000, 1024)
+      expect(capped).to.equal(1024)
+
+      const within = await harness.capPower(100, 10, 1024)
+      expect(within).to.equal(110)
+    })
+  })
+
+  describe("upon admin takeover signature", () => {
+    it("authorizes a new admin from a valid signature and prevents replay", async () => {
+      const [adminSigner, takeoverAdmin] = await hardhatEthers.getSigners()
+      const seekersFactory = await hardhatEthers.getContractFactory("Seekers")
+      const seekersWithAdmin = await seekersFactory.deploy(cloak.address)
+
+      const deadline = Math.floor(Date.now() / 1000) + 3600
+      const nonce = 0
+      const digest = await seekersWithAdmin.getAdminTakeoverDigest(takeoverAdmin.address, nonce, deadline)
+      const signature = await adminSigner.signMessage(ethers.utils.arrayify(digest))
+
+      await seekersWithAdmin.authorizeAdminTakeover(takeoverAdmin.address, nonce, deadline, signature)
+      expect(await seekersWithAdmin.hasRole(await seekersWithAdmin.DEFAULT_ADMIN_ROLE(), takeoverAdmin.address)).to.be.true
+      expect(await seekersWithAdmin.hasRole(await seekersWithAdmin.KEEPERS_ROLE(), takeoverAdmin.address)).to.be.true
+
+      await expect(seekersWithAdmin.authorizeAdminTakeover(takeoverAdmin.address, nonce, deadline, signature)).to.be.revertedWith("E-001-025")
     })
   })
 

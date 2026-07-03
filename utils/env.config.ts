@@ -18,25 +18,15 @@ if (!userB) {
   throw new Error("Please set your USERB_KEY in a .env file");
 }
 
-const RinkArbyKey: string | undefined = process.env.ALCHEMY_RINKARBY_API
-if (!RinkArbyKey) {
-  throw new Error("Please set the alchemy RinkArby API key the .env file")
-}
+// API keys are optional for local testing/compilation
+// Use placeholder values if not provided
+const RinkArbyKey: string | undefined = process.env.ALCHEMY_RINKARBY_API || "https://arb-rinkeby.g.alchemy.com/v2/placeholder";
 
-const RinkebyKey: string | undefined = process.env.ALCHEMY_RINKEBY_API
-if (!RinkebyKey) {
-  throw new Error("Please set the alchemy Rinkeby API key the .env file")
-}
+const RinkebyKey: string | undefined = process.env.ALCHEMY_RINKEBY_API || "https://eth-rinkeby.g.alchemy.com/v2/placeholder";
 
-const ArbiscanAPIKey: string | undefined = process.env.ARBISCAN_API_KEY
-if (!ArbiscanAPIKey) {
-  throw new Error("Please add the Arbiscan API key to your .env file")
-}
+const ArbiscanAPIKey: string | undefined = process.env.ARBISCAN_API_KEY || "placeholder_arbiscan_api_key";
 
-const RinkebyArbiscanAPIKey: string | undefined = process.env.RINKEBY_ARBISCAN_API_KEY
-if (!RinkebyArbiscanAPIKey) {
-  throw new Error("Please add the Rinkeby Arbiscan API key to your .env file")
-}
+const RinkebyArbiscanAPIKey: string | undefined = process.env.RINKEBY_ARBISCAN_API_KEY || "placeholder_rinkeby_arbiscan_api_key";
 
 export var envConfig = {
     'owner': owner,

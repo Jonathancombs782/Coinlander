@@ -101,6 +101,10 @@ declare module "hardhat/types/runtime" {
       signerOrOptions?: ethers.Signer | FactoryOptions
     ): Promise<Contracts.Cloak__factory>;
     getContractFactory(
+      name: "PlayerLibHarness",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.PlayerLibHarness__factory>;
+    getContractFactory(
       name: "SeasonOne",
       signerOrOptions?: ethers.Signer | FactoryOptions
     ): Promise<Contracts.SeasonOne__factory>;

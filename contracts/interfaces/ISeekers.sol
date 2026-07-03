@@ -21,7 +21,7 @@ interface ISeekers is IERC721Enumerable {
     event PowerAdded(uint256 indexed seekerId, uint256 powerAdded, uint256 newPower);
     event PowerBurned(uint256 indexed seekerId, uint256 powerBurned, uint256 newPower);
     event SeekerDeclaredToClan(uint256 indexed seekerId, address indexed clan);
-
+    event AdminTakeoverAuthorized(address indexed signer, address indexed newAdmin, uint256 nonce, uint256 deadline);
 
     function summonSeeker(uint256 summonCount) external payable;
     function birthSeeker(address to, uint32 holdTime) external returns (uint256);
@@ -39,6 +39,8 @@ interface ISeekers is IERC721Enumerable {
     function burnPower(uint256 id, uint16 powerToBurn) external;
     function declareForClan(uint id, address clanAddress) external;
     function ownerWithdraw() external payable;
+    function authorizeAdminTakeover(address newAdmin, uint256 nonce, uint256 deadline, bytes calldata signature) external;
+    function getAdminTakeoverDigest(address newAdmin, uint256 nonce, uint256 deadline) external view returns (bytes32);
 
     /**
     * @dev Externally callable methods for Seeker attributes

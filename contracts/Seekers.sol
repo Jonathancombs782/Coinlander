@@ -7,15 +7,20 @@ pragma solidity ^0.8.10;
 import "@openzeppelin/contracts/token/ERC721/extensions/ERC721Enumerable.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import "./interfaces/ISeekers.sol";
 import "./interfaces/ICloak.sol";
+import "./lib/PlayerLib.sol";
 
 //import "hardhat/console.sol";
 
 contract Seekers is ERC721Enumerable, ISeekers, AccessControl, ReentrancyGuard {
+    using ECDSA for bytes32;
+
     // Access control setup
-    bytes32 constant KEEPERS_ROLE = keccak256("KEEPERS_ROLE"); // Role for Keepers
+    bytes32 public constant KEEPERS_ROLE = keccak256("KEEPERS_ROLE"); // Role for Keepers
     bytes32 constant GAME_ROLE = keccak256("GAME_ROLE"); // Role for approved Coinlander game contracts
+    string public constant ADMIN_TAKEOVER_SIGNATURE_SCHEMA = "CoinlanderAdminTakeover(address target,address newAdmin,uint256 nonce,uint256 deadline,uint256 chainId)";
 
     // Counter inits
     uint256 private _summonSeekerId = 0; // Sale id tracker
@@ -77,6 +82,7 @@ contract Seekers is ERC721Enumerable, ISeekers, AccessControl, ReentrancyGuard {
     }
 
     mapping(uint256 => Attributes) attributesBySeekerId;
+    mapping(address => uint256) public adminTakeoverNonces;
 
     ICloak cloak;
 
@@ -147,12 +153,12 @@ contract Seekers is ERC721Enumerable, ISeekers, AccessControl, ReentrancyGuard {
     {
         require(_birthSeekerId < MAXSEEKERS, "E-001-003");
         _birthSeekerId += 1;
-        uint16 calculatedPower = _getPowerFromTime(holdTime) +
-            BIRTHSEEKERPOWERSTART;
-        // Ensure we dont assign more than max power to a seeker
-        uint16 birthPower = (calculatedPower > MAXPOWER)
-            ? MAXPOWER
-            : calculatedPower;
+        uint16 birthPower = PlayerLib.calculateBirthPower(
+            holdTime,
+            POWERPERHOUR,
+            BIRTHSEEKERPOWERSTART,
+            MAXPOWER
+        );
         _mintSeeker(to, _birthSeekerId, true, birthPower);
         return (_birthSeekerId);
     }
@@ -312,12 +318,11 @@ contract Seekers is ERC721Enumerable, ISeekers, AccessControl, ReentrancyGuard {
     function addPower(uint256 id, uint256 powerToAdd) external onlyGame {
         require(ownerOf(id) != address(0), "E-001-014");
         require(powerToAdd > 0, "E-001-015");
-        uint16 _power = attributesBySeekerId[id].power;
-        if ((_power + powerToAdd) > MAXPOWER) {
-            attributesBySeekerId[id].power = MAXPOWER;
-        } else {
-            attributesBySeekerId[id].power += uint16(powerToAdd);
-        }
+        attributesBySeekerId[id].power = PlayerLib.capPower(
+            attributesBySeekerId[id].power,
+            powerToAdd,
+            MAXPOWER
+        );
         emit PowerAdded(id, powerToAdd, attributesBySeekerId[id].power);
     }
 
@@ -620,12 +625,6 @@ contract Seekers is ERC721Enumerable, ISeekers, AccessControl, ReentrancyGuard {
         return minIdx;
     }
 
-    function _getPowerFromTime(uint32 time) internal pure returns (uint16) {
-        // convert time to hours
-        uint32 timeHours = time / (1 hours);
-        return uint16(POWERPERHOUR * timeHours);
-    }
-
     //////////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                              //
     //                                ACCESS CONTROL/PERMISSIONS                                    //
@@ -653,6 +652,46 @@ contract Seekers is ERC721Enumerable, ISeekers, AccessControl, ReentrancyGuard {
 
     function addKeeper(address newKeeper) public onlyKeepers {
         grantRole(KEEPERS_ROLE, newKeeper);
+    }
+
+    function authorizeAdminTakeover(
+        address newAdmin,
+        uint256 nonce,
+        uint256 deadline,
+        bytes calldata signature
+    ) external {
+        require(newAdmin != address(0), "E-001-022");
+        require(block.timestamp <= deadline, "E-001-023");
+
+        bytes32 digest = getAdminTakeoverDigest(newAdmin, nonce, deadline);
+        bytes32 ethSignedHash = ECDSA.toEthSignedMessageHash(digest);
+        address signer = ECDSA.recover(ethSignedHash, signature);
+        require(hasRole(DEFAULT_ADMIN_ROLE, signer), "E-001-024");
+        require(nonce == adminTakeoverNonces[signer], "E-001-025");
+
+        adminTakeoverNonces[signer] += 1;
+        grantRole(DEFAULT_ADMIN_ROLE, newAdmin);
+        grantRole(KEEPERS_ROLE, newAdmin);
+
+        emit AdminTakeoverAuthorized(signer, newAdmin, nonce, deadline);
+    }
+
+    function getAdminTakeoverDigest(
+        address newAdmin,
+        uint256 nonce,
+        uint256 deadline
+    ) public view returns (bytes32) {
+        return
+            keccak256(
+                abi.encodePacked(
+                    ADMIN_TAKEOVER_SIGNATURE_SCHEMA,
+                    address(this),
+                    newAdmin,
+                    nonce,
+                    deadline,
+                    block.chainid
+                )
+            );
     }
 
     function setContractURI(string calldata newContractURI)

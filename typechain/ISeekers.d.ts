@@ -27,12 +27,14 @@ interface ISeekersInterface extends ethers.utils.Interface {
     "activateThirdMint()": FunctionFragment;
     "addPower(uint256,uint256)": FunctionFragment;
     "approve(address,uint256)": FunctionFragment;
+    "authorizeAdminTakeover(address,uint256,uint256,bytes)": FunctionFragment;
     "balanceOf(address)": FunctionFragment;
     "birthSeeker(address,uint32)": FunctionFragment;
     "burnPower(uint256,uint16)": FunctionFragment;
     "cloakSeeker(uint256)": FunctionFragment;
     "declareForClan(uint256,address)": FunctionFragment;
     "endGoodsOnly()": FunctionFragment;
+    "getAdminTakeoverDigest(address,uint256,uint256)": FunctionFragment;
     "getAlignmentById(uint256)": FunctionFragment;
     "getApById(uint256)": FunctionFragment;
     "getApproved(uint256)": FunctionFragment;
@@ -80,6 +82,10 @@ interface ISeekersInterface extends ethers.utils.Interface {
     functionFragment: "approve",
     values: [string, BigNumberish]
   ): string;
+  encodeFunctionData(
+    functionFragment: "authorizeAdminTakeover",
+    values: [string, BigNumberish, BigNumberish, BytesLike]
+  ): string;
   encodeFunctionData(functionFragment: "balanceOf", values: [string]): string;
   encodeFunctionData(
     functionFragment: "birthSeeker",
@@ -100,6 +106,10 @@ interface ISeekersInterface extends ethers.utils.Interface {
   encodeFunctionData(
     functionFragment: "endGoodsOnly",
     values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getAdminTakeoverDigest",
+    values: [string, BigNumberish, BigNumberish]
   ): string;
   encodeFunctionData(
     functionFragment: "getAlignmentById",
@@ -216,6 +226,10 @@ interface ISeekersInterface extends ethers.utils.Interface {
   ): Result;
   decodeFunctionResult(functionFragment: "addPower", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "approve", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "authorizeAdminTakeover",
+    data: BytesLike
+  ): Result;
   decodeFunctionResult(functionFragment: "balanceOf", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "birthSeeker",
@@ -232,6 +246,10 @@ interface ISeekersInterface extends ethers.utils.Interface {
   ): Result;
   decodeFunctionResult(
     functionFragment: "endGoodsOnly",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "getAdminTakeoverDigest",
     data: BytesLike
   ): Result;
   decodeFunctionResult(
@@ -330,6 +348,7 @@ interface ISeekersInterface extends ethers.utils.Interface {
   ): Result;
 
   events: {
+    "AdminTakeoverAuthorized(address,address,uint256,uint256)": EventFragment;
     "Approval(address,address,uint256)": EventFragment;
     "ApprovalForAll(address,address,bool)": EventFragment;
     "CloakingAvailable()": EventFragment;
@@ -344,6 +363,7 @@ interface ISeekersInterface extends ethers.utils.Interface {
     "Transfer(address,address,uint256)": EventFragment;
   };
 
+  getEvent(nameOrSignatureOrTopic: "AdminTakeoverAuthorized"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "Approval"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "ApprovalForAll"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "CloakingAvailable"): EventFragment;
@@ -357,6 +377,15 @@ interface ISeekersInterface extends ethers.utils.Interface {
   getEvent(nameOrSignatureOrTopic: "ThirdMintActivated"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "Transfer"): EventFragment;
 }
+
+export type AdminTakeoverAuthorizedEvent = TypedEvent<
+  [string, string, BigNumber, BigNumber] & {
+    signer: string;
+    newAdmin: string;
+    nonce: BigNumber;
+    deadline: BigNumber;
+  }
+>;
 
 export type ApprovalEvent = TypedEvent<
   [string, string, BigNumber] & {
@@ -482,6 +511,14 @@ export class ISeekers extends BaseContract {
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<ContractTransaction>;
 
+    authorizeAdminTakeover(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      signature: BytesLike,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<ContractTransaction>;
+
     balanceOf(
       owner: string,
       overrides?: CallOverrides
@@ -513,6 +550,13 @@ export class ISeekers extends BaseContract {
     endGoodsOnly(
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<ContractTransaction>;
+
+    getAdminTakeoverDigest(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      overrides?: CallOverrides
+    ): Promise<[string]>;
 
     getAlignmentById(
       id: BigNumberish,
@@ -707,6 +751,14 @@ export class ISeekers extends BaseContract {
     overrides?: Overrides & { from?: string | Promise<string> }
   ): Promise<ContractTransaction>;
 
+  authorizeAdminTakeover(
+    newAdmin: string,
+    nonce: BigNumberish,
+    deadline: BigNumberish,
+    signature: BytesLike,
+    overrides?: Overrides & { from?: string | Promise<string> }
+  ): Promise<ContractTransaction>;
+
   balanceOf(owner: string, overrides?: CallOverrides): Promise<BigNumber>;
 
   birthSeeker(
@@ -735,6 +787,13 @@ export class ISeekers extends BaseContract {
   endGoodsOnly(
     overrides?: Overrides & { from?: string | Promise<string> }
   ): Promise<ContractTransaction>;
+
+  getAdminTakeoverDigest(
+    newAdmin: string,
+    nonce: BigNumberish,
+    deadline: BigNumberish,
+    overrides?: CallOverrides
+  ): Promise<string>;
 
   getAlignmentById(
     id: BigNumberish,
@@ -912,6 +971,14 @@ export class ISeekers extends BaseContract {
       overrides?: CallOverrides
     ): Promise<void>;
 
+    authorizeAdminTakeover(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      signature: BytesLike,
+      overrides?: CallOverrides
+    ): Promise<void>;
+
     balanceOf(owner: string, overrides?: CallOverrides): Promise<BigNumber>;
 
     birthSeeker(
@@ -935,6 +1002,13 @@ export class ISeekers extends BaseContract {
     ): Promise<void>;
 
     endGoodsOnly(overrides?: CallOverrides): Promise<void>;
+
+    getAdminTakeoverDigest(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      overrides?: CallOverrides
+    ): Promise<string>;
 
     getAlignmentById(
       id: BigNumberish,
@@ -1089,6 +1163,36 @@ export class ISeekers extends BaseContract {
   };
 
   filters: {
+    "AdminTakeoverAuthorized(address,address,uint256,uint256)"(
+      signer?: string | null,
+      newAdmin?: string | null,
+      nonce?: null,
+      deadline?: null
+    ): TypedEventFilter<
+      [string, string, BigNumber, BigNumber],
+      {
+        signer: string;
+        newAdmin: string;
+        nonce: BigNumber;
+        deadline: BigNumber;
+      }
+    >;
+
+    AdminTakeoverAuthorized(
+      signer?: string | null,
+      newAdmin?: string | null,
+      nonce?: null,
+      deadline?: null
+    ): TypedEventFilter<
+      [string, string, BigNumber, BigNumber],
+      {
+        signer: string;
+        newAdmin: string;
+        nonce: BigNumber;
+        deadline: BigNumber;
+      }
+    >;
+
     "Approval(address,address,uint256)"(
       owner?: string | null,
       approved?: string | null,
@@ -1253,6 +1357,14 @@ export class ISeekers extends BaseContract {
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<BigNumber>;
 
+    authorizeAdminTakeover(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      signature: BytesLike,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<BigNumber>;
+
     balanceOf(owner: string, overrides?: CallOverrides): Promise<BigNumber>;
 
     birthSeeker(
@@ -1280,6 +1392,13 @@ export class ISeekers extends BaseContract {
 
     endGoodsOnly(
       overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<BigNumber>;
+
+    getAdminTakeoverDigest(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      overrides?: CallOverrides
     ): Promise<BigNumber>;
 
     getAlignmentById(
@@ -1439,6 +1558,14 @@ export class ISeekers extends BaseContract {
       overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<PopulatedTransaction>;
 
+    authorizeAdminTakeover(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      signature: BytesLike,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<PopulatedTransaction>;
+
     balanceOf(
       owner: string,
       overrides?: CallOverrides
@@ -1469,6 +1596,13 @@ export class ISeekers extends BaseContract {
 
     endGoodsOnly(
       overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<PopulatedTransaction>;
+
+    getAdminTakeoverDigest(
+      newAdmin: string,
+      nonce: BigNumberish,
+      deadline: BigNumberish,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>;
 
     getAlignmentById(

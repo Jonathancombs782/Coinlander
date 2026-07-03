@@ -22,5 +22,14 @@
         "windsurf": true,
         "cursor-global": true,
         "cursor-workspace": true
-    }
+    },
+    "terminal.integrated.env.linux": {
+        "NODE_SKIP_PLATFORM_CHECK": "1",
+        "TS_NODE_TRANSPILE_ONLY": "1",
+        "DISABLE_V8_COMPILE_CACHE": "1"
+    },
+    "terminal.integrated.enablePersistentSessions": false,
+    "terminal.integrated.shellArgs.linux": [
+        "-i"
+    ]
 }
